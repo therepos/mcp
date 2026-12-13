@@ -22,6 +22,7 @@ COPY mcp-proxmox/entrypoint.sh /usr/local/bin/entrypoint.sh
 # /share = the folder to expose (mount it). /data = small writable state
 # (saved zip password, LibreOffice profile). HOME points there so any user id works.
 # Runs as PUID:PGID (default 1000:1000); the entrypoint fixes /data ownership first.
+# PUID=0 runs as root: new files then take their folder's owner and permissions (inherit.py).
 ENV MCP_ROOT=/share \
     MCP_PORT=5001 \
     MCP_HOST=0.0.0.0 \
