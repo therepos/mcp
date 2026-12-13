@@ -61,6 +61,8 @@ from mcp.types import ToolAnnotations
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
 
+import inherit
+
 PREFIX = "/files"
 CHUNK = 1 << 20
 
@@ -324,6 +326,7 @@ def register(
         dest = _unique(d / name)
         tmp = d / f".{name}.part"
         size = 0
+        since = time.time() - inherit.SLACK
         try:
             with open(tmp, "wb") as fh:
                 async for chunk in request.stream():
@@ -332,6 +335,7 @@ def register(
                         raise ValueError(f"File exceeds the {_human(upload_max)} upload cap.")
                     fh.write(chunk)
             os.replace(tmp, dest)
+            inherit.fix([dest], since)
         except ValueError as e:
             tmp.unlink(missing_ok=True)
             return JSONResponse({"error": str(e)}, status_code=413)

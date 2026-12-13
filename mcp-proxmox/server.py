@@ -9,6 +9,7 @@
 # archives, OCR and office-to-PDF conversion in host_tools.py, in-place
 # editing of docx / pptx / xlsx / pdf in edit_tools.py, and the user's
 # password-protected 7z transfer archives (zip / unzip / split sets) in zip_tools.py.
+# Run as root, new files take their folder's owner and permissions (inherit.py).
 #
 # Every path argument is relative to MCP_ROOT and is jailed there: symlinks
 # that resolve outside the share are rejected, as are ".." escapes.
@@ -48,6 +49,7 @@ from build_tools import register as register_build  # noqa: E402
 from host_tools import register as register_host  # noqa: E402
 from edit_tools import register as register_edit  # noqa: E402
 from zip_tools import register as register_zip  # noqa: E402
+import inherit  # noqa: E402
 
 # --- Config ------------------------------------------------------------------
 READ_ONLY = env_bool("MCP_READ_ONLY", False)
@@ -58,6 +60,7 @@ PUBLIC_URL = env("MCP_PUBLIC_URL", "")
 ROOT = Path(os.path.realpath(env("MCP_ROOT", required=True)))
 if not ROOT.is_dir():
     sys.exit(f"MCP_ROOT is not a directory: {ROOT}")
+inherit.setup(ROOT)   # as root: new files take their folder's owner, group and permissions
 
 MAX_TEXT_CHARS = 200_000          # hard cap on characters returned by read_file
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # view_image cap
@@ -81,6 +84,7 @@ def _resolve(rel: str, *, must_exist: bool = True) -> Path:
     real = Path(os.path.realpath(candidate))
     if real != ROOT and ROOT not in real.parents:
         raise ValueError(f"Path escapes the share: {rel}")
+    inherit.track(real)
     if must_exist and not real.exists():
         raise FileNotFoundError(f"Not found: {rel}")
     return real
@@ -157,7 +161,8 @@ def tool(annotations: ToolAnnotations):
         @functools.wraps(fn)
         def guarded(*a, **kw):
             try:
-                return fn(*a, **kw)
+                with inherit.call(writes=annotations.read_only_hint is not True):
+                    return fn(*a, **kw)
             except ToolError:
                 raise
             except Exception as e:  # noqa: BLE001
