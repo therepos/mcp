@@ -126,12 +126,13 @@ the matching tool explains what is missing; everything else keeps working.
 | `MCP_OCR_LANG` | default tesseract language (`eng`) |
 | `ZIPPER_CONFIG` | transfer-archive settings file (image default `/data/zipper.json`) |
 | `ZIPPER_PASSWORD` | optional fixed transfer-archive password (normally saved via `zip_password`) |
-| `PUID`, `PGID` | user the server runs as (`1000`); `0` runs it as root, see below |
+| `PUID`, `PGID` | user the server runs as (`0`, root, see below); e.g. `1000` limits it to what that user may change |
 | `MCP_INHERIT` | as root, new files take their folder's owner and permissions (`1`); `0` leaves them root-owned |
 
 ## Owners and permissions
 
-With `PUID=0` the server can read and change every file in the share, whoever owns it. Each file or
+Nothing to set up: mount the folders Claude may see inside `/share` (`:ro` for read-only) and the server
+runs as root, so it can read and change every file there, whoever owns it. Each file or
 folder it creates (any tool, and browser uploads) then gets the owner and group of the folder it lands in,
 that folder's permissions (files without x) and always read/write for owner and group, so the app or Samba
 users who own a folder can still change it, as on Windows. A file it replaces keeps its old owner and mode.

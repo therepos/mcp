@@ -19,10 +19,9 @@ services:
       - MCP_PRIVATE_URL=${MCP_PRIVATE_URL}    # hint: e.g. http://<docker-host-ip>:5001
       - MCP_READ_ONLY=0                       # 1 = read-only share
       - MCP_TITLE=Proxmox                     # display name shown by MCP clients
-      - PUID=1000                             # user the server runs as; 0 = root, new files take their folder's owner
-      - PGID=1000
     volumes:
       - /srv/shared:/share                    # the folder Claude may see
+      # - /srv/apps:/share/apps:ro            # more folders: mount them inside /share; :ro = read-only
       - /srv/mcp-proxmox/data:/data           # saved settings
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
