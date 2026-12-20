@@ -4,8 +4,13 @@ One folder on your server, open to Claude: files, office documents, PDFs, archiv
 
 ## Usage
 
-Mount the folders Claude may see inside `/share` in [`compose.example.yml`](compose.example.yml), then follow the
-[main readme](../README.md#usage).
+1. **Run:** in [`compose.example.yml`](compose.example.yml) mount the folders Claude may see inside `/share` and set
+   a token, then `docker compose up -d`.
+2. **Publish:** a Cloudflare Tunnel hostname to `http://<host-ip>:5001`.
+3. **Connect:** Claude > Settings > Connectors > Add custom connector, `https://<hostname>/<TOKEN>/mcp`.
+4. **Security:** anyone with the URL has access. Mount only what Claude needs, `:ro` unless it must write.
+
+Port, updates and Claude Code: [reference](../docs/mcp-proxmox.md#deploy).
 
 ## Tools
 

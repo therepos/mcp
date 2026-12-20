@@ -42,13 +42,28 @@ mcp-<name>
 3. **`Dockerfile`:** copy mcp-proxmox's; the build context is the repo root.
 4. **`compose.example.yml`:** generic, nothing personal. The real one goes in `therepos/docker` as
    `mcp-<name>-compose.yml`.
-5. **`README.md`:** a quick read: Usage, the tools as a tree, the app as a tree. Details go to
-   `docs/mcp-<name>.md`.
+5. **`README.md`:** a quick read: Usage (run, publish, connect), the tools as a tree, the app as a tree. Details
+   go to `docs/mcp-<name>.md`, linked from it.
 6. **`static`:** the connector icon, `icon.svg` as source, `icon.png` at 180 px.
 7. **Open paths:** `serve(..., open_prefixes=("/files/",))` opens extra paths without the token; routes there must
    check access themselves.
 
+## Endpoints
+
+```
+<hostname>
+├── /<TOKEN>/mcp
+├── /mcp
+├── /healthz
+├── /favicon.ico, /icon.png, /icon.svg
+└── /
+```
+
+1. **`/<TOKEN>/mcp`:** the MCP endpoint claude.ai uses; the token in the path is the only credential.
+2. **`/mcp`:** the same, with `Authorization: Bearer <TOKEN>`.
+3. **Open:** `/healthz`, the icon files and a blank `/` need no token. Anything else, or a wrong token, is a 404.
+
 ## Publish
 
 1. **Build:** add the id to the matrix in `.github/workflows/build.yml`.
-2. **Readme:** add the server to the Structure tree and References in `README.md`.
+2. **Readme:** add a row to the Usage table and the folder to the Structure tree in `README.md`.
