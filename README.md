@@ -5,7 +5,7 @@ to things on your own server. One folder and one Docker image per server.
 
 ## Usage
 
-- [mcp-proxmox](mcp-proxmox/README.md) - Access a folder on server with read-write permission.
+- [mcp-proxmox](mcp-proxmox/README.md) - Access a folder on proxmox server.
 
 ## Structure
 
