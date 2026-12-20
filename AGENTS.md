@@ -10,6 +10,11 @@ The real compose files live in the private repo `therepos/docker` as `<id>-compo
 
 - `common.py`  shared plumbing: token gate, `/healthz`, `serve()`. Copied into every image.
 - `<id>/server.py` + tool modules, `<id>/requirements.txt`, `<id>/Dockerfile` (context = repo root).
+- Readmes follow `therepos/proxmox`: plain English, no prose paragraphs; trees show structure with no comments
+  beside the lines, notes go under each tree as numbered points opening with a bold label (`**Browse:**`).
+- `README.md`: Usage, Structure (repo tree), Endpoints, References, Resources, License.
+- `<id>/README.md`: a quick read to recall what the server does: Usage, Tools (groups, not every tool), App.
+  Every tool, setting and limit goes in `docs/<id>.md`, linked from README.md > References.
 - `mcp-proxmox/zipper.py` is a copy of `therepos/skills` `zipper/scripts/zipper.py`. Edit it there,
   then re-copy; CI warns when the copies differ.
 
