@@ -1,7 +1,6 @@
 # mcp
 
-Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that give Claude (claude.ai, Desktop, Code) access
-to things on your own server. One folder and one Docker image per server.
+Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that give LLM access...
 
 ## Usage
 
