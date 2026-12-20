@@ -4,9 +4,8 @@ One folder on your server, open to Claude: files, office documents, PDFs, archiv
 
 ## Usage
 
-Copy [`compose.example.yml`](compose.example.yml), mount the folders Claude may see inside `/share` (`:ro` for
-read-only), set `MCP_TOKEN` and `MCP_PUBLIC_URL`, then `docker compose up -d`. Connect it as
-`https://<hostname>/<TOKEN>/mcp` (see the [main readme](../README.md#usage)).
+Mount the folders Claude may see inside `/share` in [`compose.example.yml`](compose.example.yml), then follow the
+[main readme](../README.md#usage).
 
 ## Tools
 

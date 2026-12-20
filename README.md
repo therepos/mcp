@@ -5,12 +5,11 @@ to things on your own server. One folder and one Docker image per server.
 
 ## Usage
 
-1. **Deploy:** copy the server's `compose.example.yml`, set a token (`openssl rand -hex 32`), then
-   `docker compose up -d`.
-2. **Publish:** over HTTPS, e.g. a Cloudflare Tunnel hostname pointing at `http://<host-ip>:5001`.
-3. **Connect:** claude.ai > Settings > Connectors > Add custom connector, URL `https://<hostname>/<TOKEN>/mcp`,
-   OAuth fields empty. Claude Code: `claude mcp add --transport http <id> https://<hostname>/<TOKEN>/mcp`.
-4. **Update:** every push to `main` rebuilds the image; Watchtower picks it up.
+1. **Run:** `docker compose up -d` with the server's `compose.example.yml` and a token.
+2. **Publish:** a Cloudflare Tunnel hostname to `http://<host-ip>:5001`.
+3. **Connect:** Claude > Settings > Connectors > Add custom connector, `https://<hostname>/<TOKEN>/mcp`.
+
+Updates, ports and Claude Code: see each server's reference in `docs/`.
 
 ## Structure
 

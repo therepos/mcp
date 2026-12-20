@@ -131,6 +131,24 @@ https://<hostname>
    container cannot see the host's address.
 5. **Size:** Cloudflare's free plan caps uploads at 100 MB per file; use `lan_url` for larger ones.
 
+## Deploy
+
+```
+compose
+├── ports
+├── MCP_TOKEN
+├── MCP_PUBLIC_URL
+├── MCP_PRIVATE_URL
+└── volumes
+```
+
+1. **`ports`:** `"<host port>:5001"`. To change the port, change only the left number, the port in
+   `MCP_PRIVATE_URL` and the Cloudflare Tunnel target, then redeploy. The connector URL stays the same.
+2. **`MCP_TOKEN`:** `openssl rand -hex 32`. Changing it changes the connector URL and voids every link.
+3. **`volumes`:** the folders Claude may see, mounted inside `/share` (`:ro` for read-only), plus `/data`.
+4. **Update:** every push to `main` rebuilds the image; Watchtower picks it up. By hand: pull and redeploy.
+5. **Claude Code:** `claude mcp add --transport http mcp-proxmox https://<hostname>/<TOKEN>/mcp`.
+
 ## Settings
 
 ```
