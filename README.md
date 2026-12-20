@@ -1,78 +1,68 @@
 # mcp
 
-Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that give Claude (claude.ai,
-Claude Desktop, Claude Code) or any MCP client access to things on your own server.
-One folder per server, one Docker image per server.
+Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that give Claude (claude.ai, Desktop, Code) access
+to things on your own server. One folder and one Docker image per server.
 
-| Server | Image | What it does |
-|---|---|---|
-| [mcp-proxmox](mcp-proxmox/) | `ghcr.io/therepos/mcp-proxmox` | One folder on your server: browse, search, read and write files; read, build and edit xlsx, docx, pptx and pdf; OCR; office to PDF; password-protected 7z transfer archives (split sets); signed download / upload links |
+## Usage
 
-## Quick start (mcp-proxmox)
+1. **Deploy:** copy the server's `compose.example.yml`, set a token (`openssl rand -hex 32`), then
+   `docker compose up -d`.
+2. **Publish:** over HTTPS, e.g. a Cloudflare Tunnel hostname pointing at `http://<host-ip>:5001`.
+3. **Connect:** claude.ai > Settings > Connectors > Add custom connector, URL `https://<hostname>/<TOKEN>/mcp`,
+   OAuth fields empty. Claude Code: `claude mcp add --transport http <id> https://<hostname>/<TOKEN>/mcp`.
+4. **Update:** every push to `main` rebuilds the image; Watchtower picks it up.
 
-1. Copy [`mcp-proxmox/compose.example.yml`](mcp-proxmox/compose.example.yml), set the folder to expose
-   and a token (`openssl rand -hex 32`), then `docker compose up -d`.
-2. Publish it over HTTPS, e.g. a Cloudflare Tunnel public hostname pointing at
-   `http://<docker-host-ip>:5001`.
-3. Add it to Claude: Settings → Connectors → Add custom connector, URL
-   `https://<hostname>/<TOKEN>/mcp`, OAuth fields empty.
-   Claude Code: `claude mcp add --transport http mcp-proxmox https://<hostname>/<TOKEN>/mcp`
+## Structure
 
-Updates: the image is rebuilt on every change to `main`; Watchtower (label in the example)
-or `docker compose pull && docker compose up -d` picks it up.
+```
+mcp
+├── AGENTS.md
+├── CLAUDE.md
+├── .github
+│   └── workflows
+├── common.py
+├── docs
+└── mcp-proxmox
+    ├── README.md
+    ├── compose.example.yml
+    ├── Dockerfile
+    ├── server.py
+    └── static
+```
 
-## Contract (common.py)
+1. **`AGENTS.md`:** the rules every server follows, for people and AI agents. `CLAUDE.md` only points to it.
+2. **`workflows`:** builds `ghcr.io/therepos/<id>` on every push to `main` and deletes merged branches.
+3. **`common.py`:** the token gate and endpoints every server shares. See Endpoints below.
+4. **`docs`:** the full reference for each server and for adding one.
+5. **`mcp-proxmox`:** one server: its readme, a generic compose file, the image and the connector icon.
 
-Every server exposes the same endpoints:
+## Endpoints
 
-| Endpoint | Auth |
-|---|---|
-| `GET /healthz` | none |
-| `GET /favicon.ico`, `/icon.png`, `/icon.svg` | none (connector icon from `<id>/static/`) |
-| `GET /` | none (blank page linking the icon, for favicon services) |
-| `POST /<TOKEN>/mcp` | token in the path (what claude.ai uses) |
-| `POST /mcp` | `Authorization: Bearer <TOKEN>` |
-| anything else | plain 404 |
+```
+<hostname>
+├── /<TOKEN>/mcp
+├── /mcp
+├── /healthz
+├── /favicon.ico, /icon.png, /icon.svg
+└── /
+```
 
-A server may open extra prefixes with `serve(..., open_prefixes=(...))`; routes there
-authenticate themselves. mcp-proxmox opens `/files/` for signed, expiring links.
+1. **`/<TOKEN>/mcp`:** the MCP endpoint claude.ai uses; the token in the path is the only credential.
+2. **`/mcp`:** the same, with `Authorization: Bearer <TOKEN>`.
+3. **Open:** `/healthz`, the icon files and a blank `/` need no token. Anything else, or a wrong token, is a 404.
+4. **Security:** anyone with the URL has the server's access. Share only the folder you mean to, read-only unless
+   Claude must write. Cloudflare Access cannot sit in front of it: claude.ai cannot log in through it.
 
-## Security
+## References
 
-- The token is the only credential: anyone with the URL has the server's access. Use 32+
-  random characters, keep the share read-only (`MCP_READ_ONLY=1`) unless Claude must write,
-  and expose only the folder you mean to share.
-- A wrong or missing token returns 404, so nothing is discoverable by scanning. Optionally add a
-  Cloudflare WAF rule allowing only paths starting with `/<TOKEN>/` or `/files/`.
-- Cloudflare Access cannot sit in front of it: claude.ai cannot log in through it.
-- Every path is jailed to the shared folder; symlinks and `..` that leave it are rejected.
+- [mcp-proxmox](mcp-proxmox/README.md)
+- [mcp-proxmox reference](docs/mcp-proxmox.md)
+- [Adding a server](docs/adding-a-server.md)
 
-## Adding a server
+## Resources
 
-The id is one lowercase word starting with `mcp` (e.g. `mcpjellyfin`) and is used for the
-folder, the image, the container and the connector name.
-
-1. `<id>/server.py` that imports `env` and `serve` from `common`:
-   ```python
-   import os, sys
-   from mcp.server.mcpserver import MCPServer
-   _HERE = os.path.dirname(os.path.abspath(__file__))
-   sys.path[:0] = [_HERE, os.path.dirname(_HERE)]
-   from common import env, serve
-
-   mcp = MCPServer("<id>", instructions="what this server is for")
-
-   @mcp.tool()
-   def hello(name: str) -> str:
-       """Say hello."""
-       return f"hello {name}"
-
-   if __name__ == "__main__":
-       serve(mcp)
-   ```
-2. `<id>/requirements.txt`, `<id>/Dockerfile` (copy mcp-proxmox's), `<id>/compose.example.yml`,
-   `<id>/README.md`.
-3. Add `<id>` to the matrix in `.github/workflows/build.yml` and a row to the table above.
+- [Model Context Protocol](https://modelcontextprotocol.io)
+- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
 
 ## License
 
