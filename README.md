@@ -4,7 +4,7 @@ Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that connect L
 
 ## Usage
 
-- [mcp-proxmox](mcp-proxmox/README.md) - Access a folder on proxmox server.
+- [mcp-proxmox](mcp-proxmox/README.md) - Work with files in a folder on proxmox server.
 
 ## Structure
 
