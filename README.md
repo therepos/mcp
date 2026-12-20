@@ -5,9 +5,7 @@ to things on your own server. One folder and one Docker image per server.
 
 ## Usage
 
-| Server | What it does |
-|---|---|
-| [mcp-proxmox](mcp-proxmox/README.md) | One folder on your server: files, office documents, PDFs, archives and download links |
+- [mcp-proxmox](mcp-proxmox/README.md) - Access a folder on server with read-write permission.
 
 ## Structure
 
