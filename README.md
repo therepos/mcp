@@ -1,6 +1,6 @@
 # mcp
 
-Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that give LLM access...
+Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that connect LLM to tools and data.
 
 ## Usage
 
