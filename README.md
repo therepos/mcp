@@ -1,10 +1,6 @@
-# mcp
-
-Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that connect LLM to tools and data.
-
 ## Usage
 
-- [mcp-proxmox](mcp-proxmox/README.md) - Work with files in a folder on proxmox server.
+Self-hosted remote MCP servers that connect Claude, or any MCP client, to my own tools and data.
 
 ## Structure
 
@@ -12,6 +8,7 @@ Self-hosted remote [MCP](https://modelcontextprotocol.io) servers that connect L
 mcp
 ├── AGENTS.md
 ├── CLAUDE.md
+├── LICENSE
 ├── .github
 │   └── workflows
 ├── common.py
@@ -24,21 +21,20 @@ mcp
     └── static
 ```
 
-1. **`AGENTS.md`:** the rules every server follows, for people and AI agents. `CLAUDE.md` only points to it.
-2. **`workflows`:** builds `ghcr.io/therepos/<id>` on every push to `main` and deletes merged branches.
-3. **`common.py`:** the token gate and endpoints every server shares.
-4. **`docs`:** the full reference for each server and for adding one.
-5. **`mcp-proxmox`:** one server: its readme, a generic compose file, the image and the connector icon.
+- **AGENTS.md** - the rules every server follows.
+- **workflows** - builds `ghcr.io/therepos/<id>` on every push to `main`, checks the readmes and deletes merged branches.
+- **common.py** - the token gate and endpoints every server shares.
+- **docs** - the full reference of each server, and how to add one.
+- **mcp-proxmox** - works with files in a folder on the Proxmox server.
+  - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
+  - **static** - the connector icon.
 
 ## References
 
+- [mcp-proxmox](mcp-proxmox/README.md)
 - [Adding a server](docs/adding-a-server.md)
 
 ## Resources
 
 - [Model Context Protocol](https://modelcontextprotocol.io)
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
-
-## License
-
-MIT
