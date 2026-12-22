@@ -1,9 +1,8 @@
 ## Usage
 
-How to add a server to this repo. The id is `mcp-<name>` (lowercase, kebab-case), used for the folder, the image
-and the container.
+Adds a server to this repo; its id is `mcp-<name>`, used for the folder, the image and the container.
 
-## Server
+## Structure
 
 ```
 mcp-<name>
@@ -18,35 +17,35 @@ mcp-<name>
     └── favicon.ico
 ```
 
-1. **`server.py`:** imports `env` and `serve` from `common` and ends with `serve(mcp)`, which adds the token gate
-   and the shared endpoints:
-   ```python
-   import os, sys
-   from mcp.server.mcpserver import MCPServer
-   _HERE = os.path.dirname(os.path.abspath(__file__))
-   sys.path[:0] = [_HERE, os.path.dirname(_HERE)]
-   from common import env, serve
+- **server.py** - the tools; starts from the code below.
+- **requirements.txt** - Python libraries. Import optional ones lazily, so the server still starts and the tool says what is missing.
+- **Dockerfile** - copy the one of mcp-proxmox; the build context is the repo root.
+- **compose.example.yml** - generic, nothing personal. The real one goes in `therepos/docker` as `mcp-<name>-compose.yml`.
+- **README.md** - recall notes; every tool and setting goes in `docs/mcp-<name>.md`.
+- **static** - the connector icon: `icon.svg` is the source, `icon.png` is 180 px.
 
-   mcp = MCPServer("mcp-<name>", instructions="what this server is for")
+## Server
 
-   @mcp.tool()
-   def hello(name: str) -> str:
-       """Say hello."""
-       return f"hello {name}"
+```python
+import os, sys
+from mcp.server.mcpserver import MCPServer
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [_HERE, os.path.dirname(_HERE)]
+from common import env, serve
 
-   if __name__ == "__main__":
-       serve(mcp)
-   ```
-2. **`requirements.txt`:** Python libraries. Optional imports stay lazy, so the server still starts and the tool
-   says what is missing.
-3. **`Dockerfile`:** copy mcp-proxmox's; the build context is the repo root.
-4. **`compose.example.yml`:** generic, nothing personal. The real one goes in `therepos/docker` as
-   `mcp-<name>-compose.yml`.
-5. **`README.md`:** a quick read: Usage (run, publish, connect), the tools as a tree, the app as a tree. Details
-   go to `docs/mcp-<name>.md`, linked from it.
-6. **`static`:** the connector icon, `icon.svg` as source, `icon.png` at 180 px.
-7. **Open paths:** `serve(..., open_prefixes=("/files/",))` opens extra paths without the token; routes there must
-   check access themselves.
+mcp = MCPServer("mcp-<name>", instructions="what this server is for")
+
+@mcp.tool()
+def hello(name: str) -> str:
+    """Say hello."""
+    return f"hello {name}"
+
+if __name__ == "__main__":
+    serve(mcp)
+```
+
+- **serve** - adds the token gate and the endpoints below.
+- **open_prefixes** - `serve(mcp, open_prefixes=("/files/",))` opens paths without the token; those routes must check access themselves.
 
 ## Endpoints
 
@@ -59,11 +58,11 @@ mcp-<name>
 └── /
 ```
 
-1. **`/<TOKEN>/mcp`:** the MCP endpoint claude.ai uses; the token in the path is the only credential.
-2. **`/mcp`:** the same, with `Authorization: Bearer <TOKEN>`.
-3. **Open:** `/healthz`, the icon files and a blank `/` need no token. Anything else, or a wrong token, is a 404.
+- **Token path** - what claude.ai uses; the token in the address is the only credential.
+- **Bearer** - `/mcp` is the same, with `Authorization: Bearer <TOKEN>`.
+- **Open** - `/healthz`, the icons and a blank `/` need no token. Anything else, or a wrong token, is a 404.
 
 ## Publish
 
-1. **Build:** add the id to the matrix in `.github/workflows/build.yml`.
-2. **Readme:** add a row to the Usage table and the folder to the Structure tree in `README.md`.
+1. Add the id to the matrix in `.github/workflows/build.yml`.
+2. Add the folder to the tree, a note and a reference in `README.md`.

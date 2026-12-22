@@ -10,12 +10,12 @@ The real compose files live in the private repo `therepos/docker` as `<id>-compo
 
 - `common.py`  shared plumbing: token gate, `/healthz`, `serve()`. Copied into every image.
 - `<id>/server.py` + tool modules, `<id>/requirements.txt`, `<id>/Dockerfile` (context = repo root).
-- Readmes follow `therepos/proxmox`: plain English, no prose paragraphs; trees show structure with no comments
-  beside the lines, notes go under each tree as numbered points opening with a bold label (`**Browse:**`).
-- `README.md`: Usage (a table of the servers, each linking its readme), Structure (repo tree), References,
-  Resources, License. Nothing about one server goes there.
-- `<id>/README.md`: a quick read to recall what the server does: Usage (run, publish, connect), Tools (groups,
-  not every tool), App. Every tool, setting and limit goes in `docs/<id>.md`, linked from the server's readme.
+- Readmes and `docs/` are one-line recall notes in the format of `therepos/proxmox`'s README (rules: Layout > Readmes
+  in its `AGENTS.md`, or the `readme` skill in `therepos/skills`). `ci-readme.yml` checks them with that repo's
+  `scripts/lint-readme.py`.
+- `README.md`: Usage, Structure (repo tree, one note per server), References (each server's readme), Resources.
+- `<id>/README.md`: a quick read to recall what the server does: Usage, Structure (tool groups, not every tool),
+  Setup (run, publish, connect), App. Every tool, setting and limit goes in `docs/<id>.md`, linked from it.
 - `mcp-proxmox/zipper.py` is a copy of `therepos/skills` `zipper/scripts/zipper.py`. Edit it there,
   then re-copy; CI warns when the copies differ.
 

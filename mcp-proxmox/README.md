@@ -1,18 +1,8 @@
-# mcp-proxmox
-
-One folder on your server, open to Claude: files, office documents, PDFs, archives and download links.
-
 ## Usage
 
-1. **Run:** in [`compose.example.yml`](compose.example.yml) mount the folders Claude may see inside `/share` and set
-   a token, then `docker compose up -d`.
-2. **Publish:** a Cloudflare Tunnel hostname to `http://<host-ip>:5001`.
-3. **Connect:** Claude > Settings > Connectors > Add custom connector, `https://<hostname>/<TOKEN>/mcp`.
-4. **Security:** anyone with the URL has access. Mount only what Claude needs, `:ro` unless it must write.
+Opens one folder on the server to Claude: files, office documents, PDFs, archives and download links.
 
-Port, updates and Claude Code: [reference](../docs/mcp-proxmox.md#deploy).
-
-## Tools
+## Structure
 
 ```
 Proxmox
@@ -27,19 +17,21 @@ Proxmox
 └── Transfer archives
 ```
 
-1. **Browse:** list, tree, search names and contents, file info, disk usage.
-2. **Read:** text files a page at a time, images, small binaries.
-3. **Write:** write, create, move, copy and delete files and folders.
-4. **Extract:** xlsx, docx, pptx and pdf as text, plus their embedded pictures; a PDF page as an image.
-5. **Build:** a real xlsx (with native charts), docx, pptx or pdf from markdown or CSV, with a download link.
-6. **Edit:** find and replace in docx and pptx, change cells or add a chart in xlsx, split, rotate and merge PDFs.
-7. **Convert:** office files to PDF, OCR of scans and screenshots, zip and tar listing and extraction.
-8. **Transfer:** signed download and upload links (the upload page works on a phone), and fetching a public URL
-   into the share.
-9. **Transfer archives:** password-protected 7z (split into 500 MB parts) packed and unpacked; the password is
-   saved once.
-10. **Read-only:** `MCP_READ_ONLY=1` keeps only the tools that read: Browse, Read, Extract, OCR, archive listing
-    and download links.
+- **Browse** - list folders, search names and contents, disk usage.
+- **Read** - text files, images and small binaries.
+- **Write** - write, create, move, copy and delete.
+- **Extract** - text and pictures out of xlsx, docx, pptx and pdf.
+- **Build** - a real xlsx (with charts), docx, pptx or pdf, with a download link.
+- **Edit** - find and replace in docx and pptx, cells and charts in xlsx, pages in a PDF.
+- **Convert** - office files to PDF, OCR of scans, zip and tar.
+- **Transfer** - download and upload links (upload works from a phone), and fetching a public URL.
+- **Transfer archives** - password-protected 7z, split into 500 MB parts; the password is saved once.
+
+## Setup
+
+1. Mount the folders in `compose.example.yml`, set a token, then `docker compose up -d`.
+2. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
+3. In Claude > Settings > Connectors, add a custom connector: `https://<hostname>/<TOKEN>/mcp`.
 
 ## App
 
@@ -51,9 +43,10 @@ Docker host
         └── zipper.json
 ```
 
-1. **`mcp-proxmox`:** the container, on port 5001. It runs as root, so it can change every file in `/share`.
-2. **`/share`:** the folders Claude sees. Every path is jailed there. New files take the owner and permissions of
-   the folder they land in.
-3. **`zipper.json`:** the saved transfer-archive password (mode 600), never shown to Claude.
+- **mcp-proxmox** - the container, on port 5001. Anyone with the connector URL has access.
+  - **share** - the folders Claude sees, and nothing outside them. Mount only what it needs, `:ro` unless it must write.
+  - **data** - `zipper.json`, the saved transfer-archive password, never shown to Claude.
 
-Every tool, setting and limit: [reference](../docs/mcp-proxmox.md).
+## References
+
+- [Every tool, setting and limit](../docs/mcp-proxmox.md)
