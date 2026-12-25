@@ -14,7 +14,8 @@ Proxmox
 ├── Edit
 ├── Convert
 ├── Transfer
-└── Transfer archives
+├── Transfer archives
+└── Opengist
 ```
 
 - **Browse** - list folders, search names and contents, disk usage.
@@ -26,6 +27,7 @@ Proxmox
 - **Convert** - office files to PDF, OCR of scans, zip and tar.
 - **Transfer** - download and upload links (upload works from a phone), and fetching a public URL.
 - **Transfer archives** - password-protected 7z, split into 500 MB parts; the password is saved once.
+- **Opengist** - posts commands and notes to your own Opengist, to copy on another machine; off until set up.
 
 ## Setup
 

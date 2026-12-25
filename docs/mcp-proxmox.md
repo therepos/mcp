@@ -53,10 +53,15 @@ Proxmox
 │   ├── download_link
 │   ├── upload_link
 │   └── fetch_url
-└── Transfer archives
-    ├── unzip_transfer
-    ├── zip_transfer
-    └── zip_password
+├── Transfer archives
+│   ├── unzip_transfer
+│   ├── zip_transfer
+│   └── zip_password
+└── Opengist
+    ├── list_gists
+    ├── read_gist
+    ├── save_gist
+    └── update_gist
 ```
 
 - **Browse** - find files and folders.
@@ -100,6 +105,11 @@ Proxmox
   - **unzip_transfer** - any part of a split set, into `<name>-extracted`. A password given here is used once and not saved.
   - **zip_transfer** - hides the file names too, with download links. Part size, 0 for never: `split_mb`.
   - **zip_password** - saves, forgets or checks the password, never shows it: `set`, `forget`, `status`.
+- **Opengist** - text snippets on a self-hosted Opengist 1.14 or newer. Off until both `OPENGIST_` settings are set; nothing is deleted.
+  - **list_gists** - newest first; `query` filters titles and descriptions of the newest 100.
+  - **read_gist** - by id or web address, up to 100k characters.
+  - **save_gist** - a new snippet, private unless `visibility` says otherwise.
+  - **update_gist** - replaces the text at the same address; the old text stays under Revisions.
 
 ## Links
 
@@ -152,7 +162,9 @@ environment
 ├── PUID
 ├── PGID
 ├── ZIPPER_CONFIG
-└── ZIPPER_PASSWORD
+├── ZIPPER_PASSWORD
+├── OPENGIST_URL
+└── OPENGIST_TOKEN
 ```
 
 - **MCP_TOKEN** - required, at least 16 characters.
@@ -172,6 +184,8 @@ environment
 - **PUID and PGID** - the user the server runs as, root by default; another user limits it to what that user may change.
 - **ZIPPER_CONFIG** - where the transfer-archive password is saved, `/data/zipper.json`.
 - **ZIPPER_PASSWORD** - a fixed password instead of a saved one.
+- **OPENGIST_URL** - the Opengist address, such as `https://gist.example.com`.
+- **OPENGIST_TOKEN** - an Opengist access token with gist read and write scope.
 
 ## Permissions
 
