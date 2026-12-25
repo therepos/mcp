@@ -9,6 +9,7 @@ mcp-<name>
 ├── server.py
 ├── requirements.txt
 ├── Dockerfile
+├── .env.example
 ├── compose.example.yml
 ├── README.md
 └── static
@@ -20,6 +21,7 @@ mcp-<name>
 - **server.py** - the tools; starts from the code below.
 - **requirements.txt** - Python libraries. Import optional ones lazily, so the server still starts and the tool says what is missing.
 - **Dockerfile** - copy the one of mcp-proxmox; the build context is the repo root.
+- **.env.example** - every variable the compose file reads, required ones first, each with a comment. CI checks that none is missing.
 - **compose.example.yml** - generic, nothing personal. The real one goes in `therepos/docker` as `mcp-<name>-compose.yml`.
 - **README.md** - recall notes; every tool and setting goes in `docs/mcp-<name>.md`.
 - **static** - the connector icon: `icon.svg` is the source, `icon.png` is 180 px.

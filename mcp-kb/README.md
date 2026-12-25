@@ -21,7 +21,7 @@ Audit KB
 
 ## Setup
 
-1. Mount the folder that holds `kb.db` in `compose.example.yml`, set a token, then `docker compose up -d`.
+1. Copy `.env.example` to `.env` and fill in the required part, then `docker compose -f compose.example.yml up -d`.
 2. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
 3. In Claude > Settings > Connectors, add a custom connector: `https://<hostname>/<TOKEN>/mcp`.
 

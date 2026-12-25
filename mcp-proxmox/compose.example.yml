@@ -1,6 +1,6 @@
 # mcp-proxmox: expose one folder to Claude (claude.ai, Desktop, Code) or any MCP client.
 #
-# 1. Token:   openssl rand -hex 32
+# 1. Settings: copy .env.example to .env and fill it in; nothing needs changing in this file.
 # 2. Expose:  Cloudflare Tunnel public hostname -> http://<docker-host-ip>:5001
 # 3. Connect: claude.ai -> Settings -> Connectors -> Add custom connector
 #               Name Proxmox, URL https://<hostname>/<MCP_TOKEN>/mcp  (OAuth fields empty)
@@ -12,16 +12,21 @@ services:
     container_name: mcp-proxmox
     restart: unless-stopped
     ports:
-      - "5001:5001"
+      - "${HOST_PORT:-5001}:5001"
     environment:
-      - MCP_TOKEN=${MCP_TOKEN}                # hint: random, 32+ chars
-      - MCP_PUBLIC_URL=${MCP_PUBLIC_URL}      # hint: e.g. https://files.example.com
-      - MCP_PRIVATE_URL=${MCP_PRIVATE_URL}    # hint: e.g. http://<docker-host-ip>:5001
-      - MCP_READ_ONLY=0                       # 1 = read-only share
-      - MCP_TITLE=Proxmox                     # display name shown by MCP clients
+      - MCP_TOKEN=${MCP_TOKEN:?fill in MCP_TOKEN, see .env.example}
+      - MCP_PUBLIC_URL=${MCP_PUBLIC_URL:-}
+      - MCP_PRIVATE_URL=${MCP_PRIVATE_URL:-}
+      - MCP_READ_ONLY=${MCP_READ_ONLY:-0}
+      - MCP_TITLE=${MCP_TITLE:-Proxmox}
+      - MCP_LINK_MINUTES=${MCP_LINK_MINUTES:-60}
+      - OPENGIST_URL=${OPENGIST_URL:-}
+      - OPENGIST_TOKEN=${OPENGIST_TOKEN:-}
+      - PUID=${PUID:-0}
+      - PGID=${PGID:-0}
     volumes:
-      - /srv/shared:/share                    # the folder Claude may see
+      - ${SHARE_DIR:?fill in SHARE_DIR, see .env.example}:/share
       # - /srv/apps:/share/apps:ro            # more folders: mount them inside /share; :ro = read-only
-      - /srv/mcp-proxmox/data:/data           # saved settings
+      - ${DATA_DIR:?fill in DATA_DIR, see .env.example}:/data
     labels:
       - "com.centurylinklabs.watchtower.enable=true"

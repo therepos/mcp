@@ -9,6 +9,7 @@
 # archives, OCR and office-to-PDF conversion in host_tools.py, in-place
 # editing of docx / pptx / xlsx / pdf in edit_tools.py, and the user's
 # password-protected 7z transfer archives (zip / unzip / split sets) in zip_tools.py.
+# Snippets on a self-hosted Opengist (optional) live in opengist_tools.py.
 # Run as root, new files take their folder's owner and permissions (inherit.py).
 #
 # Every path argument is relative to MCP_ROOT and is jailed there: symlinks
@@ -20,6 +21,7 @@
 #   MCP_NAME        server name shown to Claude      (default "mcp-proxmox")
 #   MCP_TITLE       display name for MCP clients     (default "Proxmox")
 #   MCP_PUBLIC_URL  https://<host> used in download / upload links (optional)
+#   OPENGIST_URL, OPENGIST_TOKEN  turn on the Opengist tools (optional, see opengist_tools.py)
 # =============================================================================
 
 from __future__ import annotations
@@ -49,6 +51,7 @@ from build_tools import register as register_build  # noqa: E402
 from host_tools import register as register_host  # noqa: E402
 from edit_tools import register as register_edit  # noqa: E402
 from zip_tools import register as register_zip  # noqa: E402
+from opengist_tools import register as register_opengist  # noqa: E402
 import inherit  # noqa: E402
 
 # --- Config ------------------------------------------------------------------
@@ -489,6 +492,9 @@ register_host(mcp, _resolve, rel=_rel, guard=tool, read_only=READ_ONLY, link=dow
 # --- Transfer archives: password-protected 7z, split sets (write mode only) ------
 if not READ_ONLY:
     register_zip(mcp, _resolve, rel=_rel, guard=tool, link=download_link_for)
+
+# --- Opengist snippets (only when OPENGIST_URL and OPENGIST_TOKEN are set) --------
+register_opengist(mcp, guard=tool, read_only=READ_ONLY)
 
 
 # --- Run ---------------------------------------------------------------------

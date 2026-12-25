@@ -14,7 +14,8 @@ Proxmox
 ├── Edit
 ├── Convert
 ├── Transfer
-└── Transfer archives
+├── Transfer archives
+└── Opengist
 ```
 
 - **Browse** - list folders, search names and contents, disk usage.
@@ -26,10 +27,11 @@ Proxmox
 - **Convert** - office files to PDF, OCR of scans, zip and tar.
 - **Transfer** - download and upload links (upload works from a phone), and fetching a public URL.
 - **Transfer archives** - password-protected 7z, split into 500 MB parts; the password is saved once.
+- **Opengist** - posts commands and notes to your own Opengist, to copy on another machine; off until set up.
 
 ## Setup
 
-1. Mount the folders in `compose.example.yml`, set a token, then `docker compose up -d`.
+1. Copy `.env.example` to `.env` and fill in the required part, then `docker compose -f compose.example.yml up -d`.
 2. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
 3. In Claude > Settings > Connectors, add a custom connector: `https://<hostname>/<TOKEN>/mcp`.
 
