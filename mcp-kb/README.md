@@ -1,0 +1,41 @@
+## Usage
+
+Lets Claude query an audit knowledge base held in one SQLite file: search, documents, engagements and methodology.
+
+## Structure
+
+```
+Audit KB
+├── Search
+├── Read
+├── Engagements
+└── Methodology
+```
+
+- **Search** - full-text search over the extracted text, with snippets.
+- **Read** - one document, a page of text at a time.
+- **Engagements** - what exists per client and year, and the registry rows.
+- **Methodology** - risks, expected controls and test steps per process, with the workpaper rows behind them.
+
+## Setup
+
+1. Mount the folder that holds `kb.db` in `compose.example.yml`, set a token, then `docker compose up -d`.
+2. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
+3. In Claude > Settings > Connectors, add a custom connector: `https://<hostname>/<TOKEN>/mcp`.
+
+## App
+
+```
+Docker host
+└── mcp-kb
+    └── /kb
+        └── kb.db
+```
+
+- **mcp-kb** - the container, on port 5001. Anyone with the connector URL can read every document.
+  - **kb** - the folder that holds the database, mounted `:ro`. The server never writes.
+  - **kb.db** - the knowledge base; it is built elsewhere and only read here.
+
+## References
+
+- [Every tool, setting and limit](../docs/mcp-kb.md)

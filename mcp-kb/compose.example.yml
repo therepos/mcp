@@ -1,0 +1,23 @@
+# mcp-kb: let Claude (claude.ai, Desktop, Code) or any MCP client query an audit knowledge base, read-only.
+#
+# 1. Token:   openssl rand -hex 32
+# 2. Expose:  Cloudflare Tunnel public hostname -> http://<docker-host-ip>:5001
+# 3. Connect: claude.ai -> Settings -> Connectors -> Add custom connector
+#               Name Audit KB, URL https://<hostname>/<MCP_TOKEN>/mcp  (OAuth fields empty)
+
+services:
+  mcp-kb:
+    image: ghcr.io/therepos/mcp-kb:latest
+    container_name: mcp-kb
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - MCP_TOKEN=${MCP_TOKEN}                # hint: random, 32+ chars
+      - MCP_PUBLIC_URL=${MCP_PUBLIC_URL}      # hint: e.g. https://kb.example.com
+      - MCP_TITLE=Audit KB                    # display name shown by MCP clients
+      # - KB_DB=/kb/kb.db                     # the database file inside the container
+    volumes:
+      - /srv/kb:/kb:ro                        # the folder that holds kb.db; read-only
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
