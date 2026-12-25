@@ -12,6 +12,8 @@ Audit KB
 │   └── get_doc
 ├── Engagements
 │   └── engagements
+├── Track record
+│   └── track_record
 └── Methodology
     ├── methodology
     └── source_rows
@@ -22,7 +24,9 @@ Audit KB
 - **Read** - look at one document.
   - **get_doc** - details, the list of pieces, and text from `offset`, up to 40,000 characters a call; `part_id` reads one piece.
 - **Engagements** - what exists per client.
-  - **engagements** - one line per client, engagement and year with document counts by type, plus matching registry rows. Up to 100 lines.
+  - **engagements** - one line per client, engagement and year with document counts by type. Up to 100 lines.
+- **Track record** - what was audited, for whom and when.
+  - **track_record** - sectors with job counts, or one row per job. Filters: `client`, `industry`, `process`, years, `status`; `details` adds the rest. Up to 100.
 - **Methodology** - how a process is audited.
   - **methodology** - with no arguments, the list of processes; with `process`, its entries. Filters: `text`, `min_clients`. Up to 100 entries.
   - **source_rows** - the workpaper rows behind an entry, up to 40.
@@ -42,7 +46,7 @@ kb.db
 - **docs** - one row per document: name, type, client, engagement, year, status.
 - **parts** - the text of each document in pieces: body, table, sheet, slide, page.
 - **parts_fts** - the FTS5 index over `parts`.
-- **registry** - one row per engagement; optional, `engagements` works without it.
+- **registry** - one row per engagement; optional, `track_record` says when it is missing.
 - **methodology** - the consolidated entries; optional, the tool says when it is missing.
 - **rcm_rows** - the workpaper rows that `source_rows` returns; optional.
 

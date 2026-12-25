@@ -9,12 +9,14 @@ Audit KB
 ├── Search
 ├── Read
 ├── Engagements
+├── Track record
 └── Methodology
 ```
 
 - **Search** - full-text search over the extracted text, with snippets.
 - **Read** - one document, a page of text at a time.
-- **Engagements** - what exists per client and year, and the registry rows.
+- **Engagements** - what exists per client and year.
+- **Track record** - past jobs by client, sector or process, from the registry.
 - **Methodology** - risks, expected controls and test steps per process, with the workpaper rows behind them.
 
 ## Setup
