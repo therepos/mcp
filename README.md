@@ -13,6 +13,12 @@ mcp
 │   └── workflows
 ├── common.py
 ├── docs
+├── mcp-kb
+│   ├── README.md
+│   ├── compose.example.yml
+│   ├── Dockerfile
+│   ├── server.py
+│   └── static
 └── mcp-proxmox
     ├── README.md
     ├── compose.example.yml
@@ -25,12 +31,16 @@ mcp
 - **workflows** - builds `ghcr.io/therepos/<id>` on every push to `main`, checks the readmes and deletes merged branches.
 - **common.py** - the token gate and endpoints every server shares.
 - **docs** - the full reference of each server, and how to add one.
+- **mcp-kb** - queries an audit knowledge base held in one SQLite file, read-only.
+  - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
+  - **static** - the connector icon.
 - **mcp-proxmox** - works with files in a folder on the Proxmox server.
   - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
   - **static** - the connector icon.
 
 ## References
 
+- [mcp-kb](mcp-kb/README.md)
 - [mcp-proxmox](mcp-proxmox/README.md)
 - [Adding a server](docs/adding-a-server.md)
 
