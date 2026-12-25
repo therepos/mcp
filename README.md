@@ -20,7 +20,14 @@ mcp
 │   ├── Dockerfile
 │   ├── server.py
 │   └── static
-└── mcp-proxmox
+├── mcp-proxmox
+│   ├── README.md
+│   ├── .env.example
+│   ├── compose.example.yml
+│   ├── Dockerfile
+│   ├── server.py
+│   └── static
+└── mcp-tasks
     ├── README.md
     ├── .env.example
     ├── compose.example.yml
@@ -41,11 +48,16 @@ mcp
   - **.env.example** - every setting to fill in before installing.
   - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
   - **static** - the connector icon.
+- **mcp-tasks** - manages the owner's Google Tasks.
+  - **.env.example** - every setting to fill in before installing.
+  - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
+  - **static** - the connector icon.
 
 ## References
 
 - [mcp-kb](mcp-kb/README.md)
 - [mcp-proxmox](mcp-proxmox/README.md)
+- [mcp-tasks](mcp-tasks/README.md)
 - [Adding a server](docs/adding-a-server.md)
 
 ## Resources
