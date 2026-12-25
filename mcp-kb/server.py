@@ -9,7 +9,8 @@
 # Tools:
 #   search(query, ...)        full-text search over the extracted text, with snippets
 #   get_doc(doc_id, ...)      one document: its details, its parts, and its text in pages
-#   engagements(...)          engagement folders with what each holds, plus the registry rows written so far
+#   engagements(...)          engagement folders with what each holds
+#   track_record(...)         past jobs from the registry, by client, industry or process
 #   methodology(process, ...) consolidated risks, expected controls and test procedures per process
 #   source_rows(row_ids)      the workpaper rows behind a methodology entry
 #
@@ -98,8 +99,8 @@ mcp = MCPServer(
         "methodology library and an engagement registry. For how the team audits a process (risks, expected controls, "
         "test steps), start with methodology: call it with no arguments for the list of processes. Its entries are a draft "
         "merged from old workpapers: say how many clients an entry rests on and pass on its notes. For anything else use "
-        "search, then get_doc on a hit to read it; quote the document name, client and year as the source. engagements "
-        "lists what exists per client. The year of a document is sometimes a guess from the file date (yearsource = "
+        "search, then get_doc on a hit to read it; quote the document name, client and year as the source. "
+        "track_record lists past jobs by sector, process or client; engagements lists what exists per client. The year of a document is sometimes a guess from the file date (yearsource = "
         "modified). Scanned PDFs have no text and cannot be found by search. Client information here is confidential."
     ),
 )
@@ -195,8 +196,7 @@ def get_doc(doc_id: int, part_id: int = 0, offset: int = 0, max_chars: int = 15_
 def engagements(client: str = "", year_from: int = 0, year_to: int = 0, limit: int = 30) -> dict[str, Any]:
     """List past engagements: one line per client folder, engagement folder and year, with how many documents of each type it holds.
 
-    Also returns the engagement registry rows (industry, processes, period, dates, fee, team, contacts) for matching clients.
-    The registry is filled by hand and covers only a few engagements so far; the folder list is complete.
+    The folder list is complete but says nothing about the work done. For what was audited, by sector or process, use track_record.
 
     Args:
         client: optional, part of the client name.
@@ -220,20 +220,56 @@ def engagements(client: str = "", year_from: int = 0, year_to: int = 0, limit: i
                 counts[t] = counts.get(t, 0) + 1
             folders.append({"client": r["client"], "engagement": r["engagement"], "year": r["year"], "documents": r["documents"],
                             "with_text": r["with_text"], "by_type": counts})
-        registry = []
-        if _has(con, "registry"):
-            rw = ["1 = 1"]; ra: list[Any] = []
-            if client: rw.append("client like ?"); ra.append(f"%{client}%")
-            if year_from: rw.append("year >= ?"); ra.append(str(year_from))
-            if year_to: rw.append("year <= ?"); ra.append(str(year_to))
-            for r in con.execute(f"select * from registry where {' and '.join(rw)} order by year desc limit ?", ra + [MAX_ROWS]):
-                row = dict(r)
-                for k in ("processes", "team", "client_contacts", "sources"):
+    return {"folders_returned": len(folders), "folders": folders,
+            "note": "Client and year come from the folder path. To read an engagement's documents, search with client=... or use get_doc."}
+
+
+@tool
+def track_record(client: str = "", industry: str = "", process: str = "", year_from: int = 0, year_to: int = 0,
+                 status: str = "", details: bool = False, limit: int = 40) -> dict[str, Any]:
+    """Past jobs from the engagement registry: which clients, in which sector, what was audited and when.
+
+    Use it for questions such as "which charities have we audited" or "where have we done payroll".
+    Rows were written by AI from each job's letter, report or plan. `status` says what was seen: completed (a report or results),
+    engaged (a letter or plan), proposed, or inferred (folder names only). Claim only completed jobs as experience.
+    Call with no filters to get the sectors and how many jobs each has.
+
+    Args:
+        client: optional, part of the client name or its folder name.
+        industry: optional, part of the sector, e.g. "Charity", "Statutory board", "REIT".
+        process: optional, part of a process or area, e.g. "Procurement", "Payroll", "IT and cybersecurity".
+        year_from: optional first year (inclusive).
+        year_to: optional last year (inclusive).
+        status: optional: completed, engaged, proposed, inferred, or contract (an umbrella letter, not a job).
+        details: also return dates, fee, effort, team, contacts and source document ids.
+        limit: number of jobs, 1 to 100. Newest first.
+    """
+    where = ["1 = 1"]; args: list[Any] = []
+    for col, val in (("client", client), ("industry", industry), ("processes", process), ("status", status)):
+        if val: where.append(f"{col} like ?"); args.append(f"%{val}%")
+    if year_from: where.append("year >= ?"); args.append(str(year_from))
+    if year_to: where.append("year <= ?"); args.append(str(year_to))
+    cond = " and ".join(where)
+    with _db() as con:
+        if not _has(con, "registry"):
+            raise ToolError("The engagement registry has not been built yet.")
+        if not args:
+            sectors = con.execute("""select trim(substr(industry, 1, instr(industry || ':', ':') - 1)) as sector, count(*) as jobs, sum(status = 'completed') as completed,
+                                            count(distinct client) as clients, min(year) as first_year, max(year) as last_year
+                                     from registry group by sector order by jobs desc""").fetchall()
+            return {"sectors": [dict(r) for r in sectors], "next": "call again with client, industry or process"}
+        total, clients = con.execute(f"select count(*), count(distinct client) from registry where {cond}", args).fetchone()
+        cols = "*" if details else "client, engagement, year, industry, engagement_type, processes, period_covered, scope_summary, status, confidence, notes"
+        jobs = []
+        for r in con.execute(f"select {cols} from registry where {cond} order by year desc, client limit ?", args + [_cap(limit, 40)]):
+            row = dict(r)
+            for k in ("processes", "team", "client_contacts", "sources"):
+                if k in row:
                     try: row[k] = json.loads(row[k]) if row[k] else []
                     except (TypeError, ValueError): pass
-                registry.append(row)
-    return {"folders_returned": len(folders), "folders": folders, "registry_rows": registry,
-            "note": "Client and year come from the folder path. To read an engagement's documents, search with client=... or use get_doc."}
+            jobs.append(row)
+    return {"total_jobs": total, "total_clients": clients, "returned": len(jobs), "jobs": jobs,
+            "note": "The registry covers jobs with a readable letter, report, plan or proposal. For anything missing, check engagements and search."}
 
 
 @tool
