@@ -26,7 +26,7 @@ Audit KB
 - **Engagements** - what exists per client.
   - **engagements** - one line per client, engagement and year with document counts by type. Up to 100 lines.
 - **Track record** - what was audited, for whom and when.
-  - **track_record** - with no arguments, the sectors and their job counts; else one row per job. Filters: `client`, `industry`, `process`, `year_from`, `year_to`, `status`. `details` adds dates, fee, team, contacts and sources. Up to 100 jobs.
+  - **track_record** - sectors with job counts, or one row per job. Filters: `client`, `industry`, `process`, years, `status`; `details` adds the rest. Up to 100.
 - **Methodology** - how a process is audited.
   - **methodology** - with no arguments, the list of processes; with `process`, its entries. Filters: `text`, `min_clients`. Up to 100 entries.
   - **source_rows** - the workpaper rows behind an entry, up to 40.
