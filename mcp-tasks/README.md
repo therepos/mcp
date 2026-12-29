@@ -21,7 +21,7 @@ Google Tasks
 
 1. Google: create the project, the app and the client: see [Google](../docs/mcp-tasks.md#google).
 2. Publish the home page and privacy policy in `site` with Cloudflare: see [Site](../docs/mcp-tasks.md#site).
-3. Copy `.env.example` to `.env` and fill in the required part, then `docker compose -f compose.example.yml up -d`.
+3. Copy `mcp-tasks.env` to `.env` and fill in the required part, then `docker compose -f compose.example.yml up -d`.
 4. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
 5. In Google, enter the two page links under Branding and publish the app.
 6. Open `https://<hostname>/<TOKEN>/google` in a browser and sign in, once.
