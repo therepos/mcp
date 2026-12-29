@@ -10,7 +10,7 @@
 #   zip_password(action, password)              set / forget / status of the saved password
 #
 # The engine is zipper.py, a copy of therepos/skills zipper/scripts/zipper.py
-# (edit it there, then re-copy; CI warns when the copies differ). It uses the 7z
+# (edit it there, then re-copy; CI there warns when the copies differ). It uses the 7z
 # binary in the image and falls back to py7zr (imported lazily).
 #
 # Environment:

@@ -35,7 +35,8 @@ from pathlib import Path
 
 DEFAULT_SPLIT_MB = 500
 EXIT_NEED_PASSWORD = 3
-OFFICE_EXT = (".xlsx", ".xlsm", ".docx", ".pptx")
+OFFICE_EXT = (".xlsx", ".xlsm", ".xlsb", ".xltx", ".xltm", ".docx", ".docm", ".dotx", ".dotm", ".pptx", ".pptm", ".potx", ".ppsx",
+              ".vsdx", ".odt", ".ods", ".odp", ".epub", ".jar")
 OUTPUTS = Path("/mnt/user-data/outputs")        # claude.ai: files here can be handed to the user
 PART_RE = re.compile(r"^(.*)\.(\d{3})$")
 ASK_USER = "Ask the user for the zip password, then run: zipper.py password set"
@@ -211,6 +212,14 @@ def tree_size(targets: list[Path]) -> int:
     return sum(f.stat().st_size for t in targets for f in ([t] if t.is_file() else t.rglob("*")) if f.is_file())
 
 
+def fresh(p: Path) -> Path:
+    """p, or p-2, p-3, ...: never extract over or into something that is already there."""
+    q, i = p, 2
+    while q.is_symlink() or (q.exists() and (not q.is_dir() or any(q.iterdir()))):
+        q, i = p.with_name(f"{p.name}-{i}"), i + 1
+    return q
+
+
 # ---------------------------------------------------------------- extract
 def _py7z_encrypted(parts: list[Path]) -> bool:
     """True when a 7z needs a password (encrypted names or encrypted content)."""
@@ -239,7 +248,11 @@ def _extract_once(parts: list[Path], dst: Path, pw: str) -> str | None:
         with _open_parts(parts) as f:
             if k == "zip":
                 try:
-                    with zipfile.ZipFile(f) as z:
+                    try:                             # Mac and Linux zips: UTF-8 names without the flag
+                        z = zipfile.ZipFile(f, metadata_encoding="utf-8")
+                    except (UnicodeDecodeError, TypeError):     # other names, or Python before 3.11
+                        z = zipfile.ZipFile(f)
+                    with z:
                         z.extractall(dst, pwd=pwd)
                 except NotImplementedError:          # AES zip
                     f.seek(0)
@@ -286,7 +299,7 @@ def extract_all(parts: list[Path], dst: Path, pw: str | None) -> tuple[str, list
     for f in [f for f in dst.rglob("*") if f.is_file()]:
         if f.name.lower().endswith(OFFICE_EXT) or kind(f) not in ("7z", "zip"):
             continue
-        sub = f.with_name(f.stem + "_extracted")
+        sub = fresh(f.with_name(f.stem + "_extracted"))
         try:
             extract([f], sub, used or pw)
             _drop_symlinks(sub)
@@ -320,6 +333,9 @@ def create_archive(targets: list[Path], out_dir: Path, pw: str | None, split_mb:
     parts over split_mb (None = saved setting, 0 = never). Raises NeedPassword without a password."""
     if not pw:
         raise NeedPassword()
+    names = [t.name for t in targets]
+    if len(set(names)) < len(names):
+        raise RuntimeError("two items have the same name; zip their parent folder or rename one")
     split_mb = saved_split_mb() if split_mb is None else max(0, split_mb)
     limit = split_mb * 1024 * 1024
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -388,13 +404,13 @@ def cmd_unzip(a) -> int:
         try:
             name, parts = resolve_set(raw)
         except ValueError as e:
-            print(f"MISSING_PARTS: {e}" if "missing" in str(e) else str(e))
+            print(str(e) if str(e).startswith("not found") else f"MISSING_PARTS: {e}")
             failed += 1
             continue
         if parts[0] in seen:
             continue
         seen.add(parts[0])
-        dst = root / name
+        dst = fresh(root / name)
         print(f"{name}: {kind(parts[0])}" + (f", split set of {len(parts)} parts" if len(parts) > 1 else ""))
         try:
             _, warnings = extract_all(parts, dst, pw)
