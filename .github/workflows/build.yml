@@ -3,13 +3,14 @@ name: Build
 # One image per server folder: ghcr.io/<owner>/<server>:latest and :<sha>.
 # Add a server by adding its folder name to the matrix.
 # Pull requests build the image without publishing it, so main always builds.
+# The pages in mcp-tasks/site are not part of any image: Cloudflare publishes them, so they start no build here.
 
 on:
   push:
     branches: [ "main" ]
-    paths-ignore: [ "**.md", "LICENSE" ]
+    paths-ignore: [ "**.md", "LICENSE", "mcp-tasks/site/**" ]
   pull_request:
-    paths-ignore: [ "**.md", "LICENSE" ]
+    paths-ignore: [ "**.md", "LICENSE", "mcp-tasks/site/**" ]
   workflow_dispatch:
 
 jobs:
