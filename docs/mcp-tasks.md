@@ -53,7 +53,8 @@ mcp-tasks/site
 - **wrangler.jsonc** - tells Cloudflare to publish `public`; `name` is the Cloudflare project name.
 - **public** - the two pages. Put your own contact address in both.
 - **Publish** - Cloudflare > Workers & Pages > Create application > From Git repository, project name `mcp-tasks-site`, path `mcp-tasks/site`.
-- **Address** - on the project's Domains tab, add three routes on the connector's hostname: `<hostname>/`, `<hostname>/privacy` and `<hostname>/privacy.html`. Every other path still reaches the connector.
+- **Address** - on the project's Domains tab, add three routes: `<hostname>/`, `<hostname>/privacy` and `<hostname>/privacy.html`.
+- **Connector** - the hostname is the connector's own; every other path still reaches it.
 - **Links** - Cloudflare serves `privacy.html` at `/privacy`; give Google `https://<hostname>` and `https://<hostname>/privacy`.
 - **Updates** - a push that changes this folder is published by Cloudflare; set its build watch path to `mcp-tasks/site/*`.
 
