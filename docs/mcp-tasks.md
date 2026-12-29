@@ -52,7 +52,8 @@ mcp-tasks/site
 - **Why** - Google publishes an External app only when Branding has a home page and a privacy policy on your own domain.
 - **wrangler.jsonc** - tells Cloudflare to publish `public`; `name` is the Cloudflare project name.
 - **public** - the two pages. Put your own contact address in both.
-- **Publish** - Cloudflare > Workers & Pages > Create application > From Git repository, root directory `mcp-tasks/site`, then add your hostname under Domains.
+- **Publish** - Cloudflare > Workers & Pages > Create application > From Git repository, project name `mcp-tasks-site`, path `mcp-tasks/site`.
+- **Address** - on the project's Domains tab, add two routes on the connector's hostname: `<hostname>/` and `<hostname>/privacy.html`. Every other path still reaches the connector.
 - **Updates** - a push that changes this folder is published by Cloudflare; set its build watch path to `mcp-tasks/site/*`.
 
 ## Sign-in
