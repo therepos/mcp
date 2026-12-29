@@ -22,7 +22,7 @@ jobs:
       matrix:
         server: [ mcp-proxmox, mcp-kb, mcp-tasks ]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Server code compiles
         run: python3 -m py_compile common.py ${{ matrix.server }}/*.py
@@ -34,18 +34,18 @@ jobs:
                <(grep -oE '^[A-Z_]+=' .env.example | tr -d '=' | sort -u)
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.server }}/Dockerfile
@@ -118,13 +118,3 @@ jobs:
           curl -fs -X POST localhost:5001/smoketest-token-0123456789/mcp -H Content-Type:application/json \
             -H Accept:application/json,text/event-stream -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | grep -q add_tasks
           docker logs smoke
-
-  zipper-sync:
-    # mcp-proxmox/zipper.py is a copy of the engine in therepos/skills; warn when they differ.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          curl -fsSL https://raw.githubusercontent.com/therepos/skills/main/zipper/scripts/zipper.py -o /tmp/upstream.py
-          diff -q /tmp/upstream.py mcp-proxmox/zipper.py \
-            || echo "::warning::mcp-proxmox/zipper.py differs from therepos/skills; re-copy it"

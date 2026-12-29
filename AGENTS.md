@@ -17,7 +17,8 @@ The real compose files live in the private repo `therepos/docker` as `<id>-compo
 - `<id>/README.md`: a quick read to recall what the server does: Usage, Structure (tool groups, not every tool),
   Setup (run, publish, connect), App. Every tool, setting and limit goes in `docs/<id>.md`, linked from it.
 - `mcp-proxmox/zipper.py` is a copy of `therepos/skills` `zipper/scripts/zipper.py`. Edit it there,
-  then re-copy; CI warns when the copies differ.
+  then re-copy by hand. That repo is private, so CI here cannot compare the copies: a public repo's build must
+  never fetch from a private one.
 
 ## Rules
 
