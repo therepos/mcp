@@ -33,6 +33,7 @@ mcp
     ├── compose.example.yml
     ├── Dockerfile
     ├── server.py
+    ├── site
     └── static
 ```
 
@@ -51,6 +52,7 @@ mcp
 - **mcp-tasks** - manages the owner's Google Tasks.
   - **.env.example** - every setting to fill in before installing.
   - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
+  - **site** - the home page and privacy policy Google asks for, published by Cloudflare from this folder.
   - **static** - the connector icon.
 
 ## References

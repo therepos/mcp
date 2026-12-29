@@ -1,0 +1,7 @@
+// Cloudflare publishes the two pages in public/ on every push that changes this folder.
+// "name" must be the name of the Cloudflare project.
+{
+  "name": "tasksmcp-privacy",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}

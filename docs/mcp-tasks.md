@@ -34,9 +34,26 @@ Google Tasks
 
 1. In [Google Cloud](https://console.cloud.google.com), create a project and enable the Google Tasks API.
 2. In Google Auth Platform, set up the app: audience External, your own address as the contact.
-3. Under Audience, publish the app to In production. In Testing, Google ends the sign-in after 7 days.
-4. Under Clients, create one of type Web application, with redirect URI `https://<hostname>/oauth/callback`.
-5. Put its id and secret in `.env`.
+3. Publish the two pages in `mcp-tasks/site`: see [Site](#site). Under Branding, enter the home page and privacy policy links.
+4. Under Audience, publish the app to In production. In Testing, Google ends the sign-in after 7 days.
+5. Under Clients, create one of type Web application, with redirect URI `https://<hostname>/oauth/callback`.
+6. Put its id and secret in `.env`.
+
+## Site
+
+```
+mcp-tasks/site
+├── wrangler.jsonc
+└── public
+    ├── index.html
+    └── privacy.html
+```
+
+- **Why** - Google publishes an External app only when Branding has a home page and a privacy policy on your own domain.
+- **wrangler.jsonc** - tells Cloudflare to publish `public`; `name` is the Cloudflare project name.
+- **public** - the two pages. Put your own contact address in both.
+- **Publish** - Cloudflare > Workers & Pages > Create application > From Git repository, root directory `mcp-tasks/site`, then add your hostname under Domains.
+- **Updates** - a push that changes this folder is published by Cloudflare; set its build watch path to `mcp-tasks/site/*`.
 
 ## Sign-in
 

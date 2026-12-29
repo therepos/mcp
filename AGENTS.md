@@ -34,6 +34,8 @@ The real compose files live in the private repo `therepos/docker` as `<id>-compo
   (no tokens, domains, LAN IPs, serial numbers or MAC addresses; use `<host-ip>`).
 - Every variable in `<id>/compose.example.yml` is listed and explained in `<id>/.env.example`, required ones
   first, so a new user fills in one file. Never commit a filled-in `.env`. CI fails when they differ.
+- Exception: the pages in `mcp-tasks/site/public` are published as they are, so they carry the owner's real
+  contact address. Nothing else personal goes in them.
 - Do not put model names in commits, comments or docs.
 
 ## Before pushing
