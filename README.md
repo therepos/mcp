@@ -15,21 +15,21 @@ mcp
 ├── docs
 ├── mcp-kb
 │   ├── README.md
-│   ├── .env.example
+│   ├── mcp-kb.env
 │   ├── compose.example.yml
 │   ├── Dockerfile
 │   ├── server.py
 │   └── static
 ├── mcp-proxmox
 │   ├── README.md
-│   ├── .env.example
+│   ├── mcp-proxmox.env
 │   ├── compose.example.yml
 │   ├── Dockerfile
 │   ├── server.py
 │   └── static
 └── mcp-tasks
     ├── README.md
-    ├── .env.example
+    ├── mcp-tasks.env
     ├── compose.example.yml
     ├── Dockerfile
     ├── server.py
@@ -42,15 +42,15 @@ mcp
 - **common.py** - the token gate and endpoints every server shares.
 - **docs** - the full reference of each server, and how to add one.
 - **mcp-kb** - queries an audit knowledge base held in one SQLite file, read-only.
-  - **.env.example** - every setting to fill in before installing.
+  - **mcp-kb.env** - every setting to fill in before installing.
   - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
   - **static** - the connector icon.
 - **mcp-proxmox** - works with files in a folder on the Proxmox server.
-  - **.env.example** - every setting to fill in before installing.
+  - **mcp-proxmox.env** - every setting to fill in before installing.
   - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
   - **static** - the connector icon.
 - **mcp-tasks** - manages the owner's Google Tasks.
-  - **.env.example** - every setting to fill in before installing.
+  - **mcp-tasks.env** - every setting to fill in before installing.
   - **compose.example.yml** - a generic compose file; the real one is in `therepos/docker`.
   - **site** - the home page and privacy policy Google asks for, published by Cloudflare from this folder.
   - **static** - the connector icon.

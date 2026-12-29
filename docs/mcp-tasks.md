@@ -78,7 +78,7 @@ mcp-tasks/site
 
 ## Run
 
-1. Copy `.env.example` to `.env`. Make `MCP_TOKEN` with `openssl rand -hex 32` and fill in the rest of the required part.
+1. Copy `mcp-tasks.env` to `.env`. Make `MCP_TOKEN` with `openssl rand -hex 32` and fill in the rest of the required part.
 2. Start it with `docker compose -f compose.example.yml up -d`. In Portainer, set the same names as the stack's variables.
 3. Cloudflare Tunnel: add the public hostname `<hostname>`, service `http://<host-ip>:<HOST_PORT>`.
 4. Open `https://<hostname>/healthz`: it answers with `ok`.
