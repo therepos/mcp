@@ -1,6 +1,6 @@
 ## Usage
 
-Reference for mcp-tasks: every tool, setting and limit, and how to set up the Google side.
+Reference for mcp-tasks: the full setup from start to finish, and every tool, setting and limit.
 
 ## Structure
 
@@ -30,14 +30,29 @@ Google Tasks
 - **Remove** - one task at a time.
   - **delete_task** - a task assigned from Google Docs or Chat is deleted there too.
 
+## Setup
+
+1. [Google](#google) steps 1 to 4: the project, the app and the client.
+2. [Site](#site): the home page and privacy policy that Google asks for.
+3. [Run](#run): the container, behind a Cloudflare Tunnel hostname.
+4. [Google](#google) steps 5 and 6: enter the page links and publish the app.
+5. [Sign-in](#sign-in): once, in a browser.
+6. [Connect](#connect): add the connector in Claude and test it.
+
+- **Needs** - a domain on Cloudflare with a Tunnel, a Docker host, and your own fork of this repo for the site.
+- **Hostname** - one name such as `mcp-tasks.example.com` serves the connector and both pages.
+
 ## Google
 
-1. In [Google Cloud](https://console.cloud.google.com), create a project and enable the Google Tasks API.
-2. In Google Auth Platform, set up the app: audience External, your own address as the contact.
-3. Publish the two pages in `mcp-tasks/site`: see [Site](#site). Under Branding, enter the home page and privacy policy links.
-4. Under Audience, publish the app to In production. In Testing, Google ends the sign-in after 7 days.
-5. Under Clients, create one of type Web application, with redirect URI `https://<hostname>/oauth/callback`.
-6. Put its id and secret in `.env`.
+1. In [Google Cloud](https://console.cloud.google.com), create a project, search for Google Tasks API and enable it.
+2. Google Auth Platform > Get started: an app name without the word Google, your address as support email, audience External.
+3. Clients > Create client: type Web application, redirect URI `https://<hostname>/oauth/callback`, no JavaScript origins.
+4. Copy the client id and secret into `.env`. If the secret is hidden later, Add secret makes a new one.
+5. Branding: home page `https://<hostname>`, privacy policy `https://<hostname>/privacy`, authorised domain your domain. No logo.
+6. Audience > Publish app. Skip Verify branding: it is not needed for your own use.
+
+- **Publish app greyed out** - Branding has no home page or privacy policy link yet.
+- **Testing** - works without the pages if you add yourself under Test users, but Google ends the sign-in every 7 days.
 
 ## Site
 
@@ -49,14 +64,24 @@ mcp-tasks/site
     └── privacy.html
 ```
 
+1. In your fork, put your contact address in both pages in `mcp-tasks/site/public`.
+2. Cloudflare > Workers & Pages > Create application > From Git repository: pick the fork.
+3. Project name `mcp-tasks-site`, the `name` in `wrangler.jsonc`. No build command; deploy command `npx wrangler deploy`.
+4. Advanced settings: path `/mcp-tasks/site`. Turn Preview builds off and leave Cloudflare Access off, then deploy.
+5. Domains > Add Route, three times, zone your domain: `<hostname>/`, `<hostname>/privacy`, `<hostname>/privacy.html`.
+6. Settings > Builds: build watch path `mcp-tasks/site/*`.
+
 - **Why** - Google publishes an External app only when Branding has a home page and a privacy policy on your own domain.
-- **wrangler.jsonc** - tells Cloudflare to publish `public`; `name` is the Cloudflare project name.
-- **public** - the two pages. Put your own contact address in both.
-- **Publish** - Cloudflare > Workers & Pages > Create application > From Git repository, project name `mcp-tasks-site`, path `mcp-tasks/site`.
-- **Address** - on the project's Domains tab, add three routes: `<hostname>/`, `<hostname>/privacy` and `<hostname>/privacy.html`.
-- **Connector** - the hostname is the connector's own; every other path still reaches it.
-- **Links** - Cloudflare serves `privacy.html` at `/privacy`; give Google `https://<hostname>` and `https://<hostname>/privacy`.
-- **Updates** - a push that changes this folder is published by Cloudflare; set its build watch path to `mcp-tasks/site/*`.
+- **Routes** - they work once the hostname exists, so add the Tunnel hostname in [Run](#run) first. Every other path reaches the connector.
+- **/privacy** - Cloudflare serves `privacy.html` there and redirects the longer address, so both routes are needed.
+- **Updates** - a push that changes this folder is published by Cloudflare; nothing is uploaded by hand.
+
+## Run
+
+1. Copy `.env.example` to `.env`. Make `MCP_TOKEN` with `openssl rand -hex 32` and fill in the rest of the required part.
+2. Start it with `docker compose -f compose.example.yml up -d`. In Portainer, set the same names as the stack's variables.
+3. Cloudflare Tunnel: add the public hostname `<hostname>`, service `http://<host-ip>:<HOST_PORT>`.
+4. Open `https://<hostname>/healthz`: it answers with `ok`.
 
 ## Sign-in
 
@@ -66,11 +91,21 @@ https://<hostname>
 └── /oauth/callback
 ```
 
+- **First time** - open `https://<hostname>/<TOKEN>/google`, sign in and tick Google Tasks; it ends on Google Tasks is connected.
 - **google** - the page to sign in, or to see which account is connected.
 - **callback** - where Google returns; it needs a one-time code from the page above, valid for 10 minutes.
 - **Unverified app** - Google warns about it because the app is your own: Advanced, then continue.
 - **Access** - the sign-in covers your address and Google Tasks, nothing else.
 - **Disconnect** - remove the app at [Google connections](https://myaccount.google.com/connections), then delete `google.json`.
+- **Access blocked** - the app is in Testing and your address is not a test user.
+
+## Connect
+
+1. Claude > Customize > Connectors > Add custom connector: `https://<hostname>/<TOKEN>/mcp`. Sign-in method stays No sign-in.
+2. In a chat, ask for your task lists, then ask to add a test task with a due date.
+3. Check the task in Google Tasks, then ask to delete it.
+
+- **Use** - ask to add what is still open in a chat to Google Tasks; nothing is added unasked.
 
 ## Settings
 

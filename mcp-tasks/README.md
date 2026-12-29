@@ -19,11 +19,13 @@ Google Tasks
 
 ## Setup
 
-1. Create the Google client: see [Google](../docs/mcp-tasks.md#google).
-2. Copy `.env.example` to `.env` and fill in the required part, then `docker compose -f compose.example.yml up -d`.
-3. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
-4. Open `https://<hostname>/<TOKEN>/google` in a browser and sign in, once.
-5. In Claude > Settings > Connectors, add a custom connector: `https://<hostname>/<TOKEN>/mcp`.
+1. Google: create the project, the app and the client: see [Google](../docs/mcp-tasks.md#google).
+2. Publish the home page and privacy policy in `site` with Cloudflare: see [Site](../docs/mcp-tasks.md#site).
+3. Copy `.env.example` to `.env` and fill in the required part, then `docker compose -f compose.example.yml up -d`.
+4. Point a Cloudflare Tunnel hostname at `http://<host-ip>:5001`.
+5. In Google, enter the two page links under Branding and publish the app.
+6. Open `https://<hostname>/<TOKEN>/google` in a browser and sign in, once.
+7. In Claude > Customize > Connectors, add a custom connector: `https://<hostname>/<TOKEN>/mcp`.
 
 ## App
 
@@ -39,4 +41,5 @@ Docker host
 
 ## References
 
+- [Setup from start to finish](../docs/mcp-tasks.md#setup)
 - [Every tool, setting and limit](../docs/mcp-tasks.md)
