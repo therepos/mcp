@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   readme:
-    uses: therepos/proxmox/.github/workflows/ci-readme.yml@main
+    uses: therepos/.github/.github/workflows/ci-readme.yml@main
     with:
       files: README.md mcp-*/README.md docs/*.md
