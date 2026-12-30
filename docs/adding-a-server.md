@@ -66,5 +66,5 @@ if __name__ == "__main__":
 
 ## Publish
 
-1. Add the id to the matrix in `.github/workflows/build.yml`.
+1. Add the id to the matrix in `.github/workflows/ci-build.yml`.
 2. Add the folder to the tree, a note and a reference in `README.md`.

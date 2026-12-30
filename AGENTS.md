@@ -1,7 +1,7 @@
 # Agent instructions
 
 Self-hosted remote MCP servers, one folder and one Docker image per server
-(`ghcr.io/therepos/<id>`, built by `.github/workflows/build.yml` on every push to `main`).
+(`ghcr.io/therepos/<id>`, built by `.github/workflows/ci-build.yml` on every push to `main`).
 Deployments use Watchtower, so `main` must always build and run.
 The real compose files live in the private repo `therepos/docker` as `<id>-compose.yml`;
 `<id>/compose.example.yml` here is the public, generic version.
